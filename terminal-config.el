@@ -154,15 +154,31 @@ Killing runs `eb--release' via `kill-buffer-hook', unblocking the shell."
 (defvar my/ghostel-title-prefix-regexp "\\`[✳◐◓◑◒] +"
   "Regexp matching the status glyph Claude Code puts before its title.")
 
+(defun my/ghostel-claude-running-p ()
+  "Return non-nil when Claude Code is the foreground process of this terminal.
+The process name of Claude Code is its version (e.g. \"2.1.332\"), so the
+test reads the program in the process's command line instead."
+  (when-let* ((pid (ghostel-foreground-pid))
+              (args (alist-get 'args (process-attributes pid))))
+    (equal (file-name-nondirectory (car (split-string args))) "claude")))
+
 (defun my/ghostel-buffer-name-by-title (title &optional regexp)
-  "Name the buffer *ghostel: TITLE*, with the match of REGEXP removed.
-REGEXP defaults to `my/ghostel-title-prefix-regexp'.  Claude Code's
-glyph changes while it works; removing it keeps the name stable for
-`consult-buffer'."
+  "Name the buffer *claude: TITLE* or *ghostel: TITLE*.
+The prefix is `claude' while `my/ghostel-claude-running-p' is non-nil.
+The match of REGEXP is removed from TITLE; REGEXP defaults to
+`my/ghostel-title-prefix-regexp'.  Claude Code's glyph changes while it
+works; removing it keeps the name stable for `consult-buffer'."
   (and title
-       (format "*ghostel: %s*"
+       (format (if (my/ghostel-claude-running-p) "*claude: %s*" "*ghostel: %s*")
                (replace-regexp-in-string
                 (or regexp my/ghostel-title-prefix-regexp) "" title))))
+
+(defun my/ghostel-rename-on-foreground-change (buffer _pgid _comm)
+  "Rename BUFFER when its foreground process changes.
+`ghostel-buffer-name-function' runs only when the title changes, so
+without this the prefix would follow Claude Code's start and exit late."
+  (with-current-buffer buffer
+    (ghostel-update-buffer-name)))
 
 (use-package ghostel
   ;; Use ghostel's canonical MELPA recipe — do NOT hand-roll a :straight recipe
@@ -220,7 +236,9 @@ glyph changes while it works; removing it keeps the name stable for
   (add-to-list 'ghostel-keymap-exceptions "C-b")
   (define-key ghostel-mode-map           (kbd "C-b") (lookup-key global-map (kbd "C-b")))
   (define-key ghostel-semi-char-mode-map (kbd "C-b") (lookup-key global-map (kbd "C-b")))
-  (add-to-list 'ghostel-eval-cmds '("eb-open-file" eb-open-file)))
+  (add-to-list 'ghostel-eval-cmds '("eb-open-file" eb-open-file))
+  (add-hook 'ghostel-foreground-change-functions
+            #'my/ghostel-rename-on-foreground-change))
 
 (provide 'terminal-config)
 ;;; terminal-config.el ends here
