@@ -58,7 +58,7 @@ point:
 - **Dir-local path** (`uv--apply-dir-local`, runs on every file open via
   `hack-local-variables-hook`): a missing env is reported with
   `display-warning` and **skipped** — a stale `.dir-locals.el` entry must
-  never block opening the file. The warning surfaces via `warning-toast`.
+  never block opening the file.
 - **`uv--set`** (the low-level activator): **errors** on a missing env.
   This is a defensive guard; the interactive picker can't trigger it
   (`completing-read` requires a match), and the dir-local path checks

@@ -741,8 +741,7 @@ with it.
 That leaves one rule for the caller: **any non-zero exit is a real
 failure and is warned about** (bad credentials, a rejected force push, a
 branch gone from the remote). No classifying of git's error text, and no
-warning for a missing wifi — which matters here because
-`warning-toast.el` renders warnings as popups. The warning repeats the
+warning for a missing wifi. The warning repeats the
 script's own words rather than wrapping them in a sentence that guesses
 which failure it was.
 
