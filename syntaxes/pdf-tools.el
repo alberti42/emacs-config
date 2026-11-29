@@ -24,7 +24,13 @@
   (add-hook 'pdf-view-mode-hook
             (lambda ()
               (when (fboundp 'git-gutter-mode)
-                (git-gutter-mode -1)))))
+                (git-gutter-mode -1))))
+  ;; Write unsaved annotations to their auto-save file, which
+  ;; `pdf-annot--auto-save' does only while `auto-save-default' is
+  ;; non-nil; init.el sets it to nil globally.
+  (add-hook 'pdf-view-mode-hook
+            (lambda ()
+              (setq-local auto-save-default t))))
 
 (provide 'syntaxes-pdf-tools)
 
