@@ -18,8 +18,12 @@
   (agent-shell-preferred-agent-config '(preselect . pi))
   ;; Open a shell with an empty prompt, not one holding the line at point.
   (agent-shell-context-sources nil)
+  ;; RET inserts a newline; C-c C-c and C-<return> send; C-c C-k interrupts.
   :bind ((:map agent-shell-mode-map
-               ("M-RET" . newline)
+               ("RET" . newline)
+               ("C-<return>" . agent-shell-submit)
+               ("C-c C-c" . agent-shell-submit)
+               ("C-c C-k" . agent-shell-interrupt)
                ("C-c e" . agent-shell-prompt-compose))
          (:map project-prefix-map
                ("a" . agent-shell)))
