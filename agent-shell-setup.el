@@ -18,6 +18,8 @@
   (agent-shell-preferred-agent-config '(preselect . pi))
   ;; Open a shell with an empty prompt, not one holding the line at point.
   (agent-shell-context-sources nil)
+  ;; C-c C-k interrupts the agent without asking for confirmation.
+  (agent-shell-confirm-interrupt nil)
   ;; RET inserts a newline; C-c C-c and C-<return> send; C-c C-k interrupts.
   :bind ((:map agent-shell-mode-map
                ("RET" . newline)
