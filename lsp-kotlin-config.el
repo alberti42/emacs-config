@@ -23,6 +23,17 @@
 (with-eval-after-load 'lsp-mode
   (add-to-list 'lsp-disabled-clients 'kotlin-ls))
 
+(defun lsp-kotlin-config--import-log (_workspace params)
+  "Append PARAMS of an `intellij/importLog' notification to a buffer.
+kotlin-lsp sends the output of its Gradle/Maven project import this way.
+The buffer is `*jetbrains-kotlin-lsp::import*'."
+  (with-current-buffer (get-buffer-create "*jetbrains-kotlin-lsp::import*")
+    (let ((inhibit-read-only t))
+      (save-excursion
+        (goto-char (point-max))
+        (insert (if (stringp params) params (prin1-to-string params)))
+        (unless (bolp) (insert "\n"))))))
+
 (with-eval-after-load 'lsp-kotlin
   (lsp-register-client
    (make-lsp-client
@@ -30,6 +41,8 @@
     :major-modes '(kotlin-mode kotlin-ts-mode)
     :priority 0
     :server-id 'jetbrains-kotlin-lsp
+    :notification-handlers
+    (lsp-ht ("intellij/importLog" #'lsp-kotlin-config--import-log))
     :initialized-fn
     (lambda (workspace)
       (with-lsp-workspace workspace
