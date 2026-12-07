@@ -180,6 +180,20 @@ without this the prefix would follow Claude Code's start and exit late."
   (with-current-buffer buffer
     (ghostel-update-buffer-name)))
 
+(defun my/ghostel-char-mode-catch-all (_binding)
+  "Return `ghostel--send-event' when the key just typed belongs to the terminal.
+Used as the :filter of the default binding in `ghostel-char-mode-map'.
+A character event belongs to the terminal unless it carries the super or
+hyper modifier: Cmd chords on macOS are the terminal emulator's own, as in
+Ghostty.  Every other event (function keys, mouse events, the `mode-line'
+and `menu-bar' prefixes, `select-window') returns nil, so Emacs looks it up
+in the next keymap as if this binding did not exist."
+  (let ((event last-input-event))
+    (when (and (integerp event)
+               (not (memq 'super (event-modifiers event)))
+               (not (memq 'hyper (event-modifiers event))))
+      #'ghostel--send-event)))
+
 (use-package ghostel
   ;; Use ghostel's canonical MELPA recipe — do NOT hand-roll a :straight recipe
   ;; with a custom :files.  The MELPA recipe is `(:defaults "etc" "src"
@@ -236,6 +250,13 @@ without this the prefix would follow Claude Code's start and exit late."
   (add-to-list 'ghostel-keymap-exceptions "C-b")
   (define-key ghostel-mode-map           (kbd "C-b") (lookup-key global-map (kbd "C-b")))
   (define-key ghostel-semi-char-mode-map (kbd "C-b") (lookup-key global-map (kbd "C-b")))
+  ;; ghostel's char mode binds a fixed list of keys, and a character chord
+  ;; missing from it (C-_, C-^, C-., C-0 …) runs its global Emacs command.
+  ;; This default binding sends every such chord to the terminal instead; the
+  ;; key encoder sends what a terminal would send for it, which for some
+  ;; chords is nothing.
+  (define-key ghostel-char-mode-map [t]
+              '(menu-item "" nil :filter my/ghostel-char-mode-catch-all))
   (add-to-list 'ghostel-eval-cmds '("eb-open-file" eb-open-file))
   (add-hook 'ghostel-foreground-change-functions
             #'my/ghostel-rename-on-foreground-change))
