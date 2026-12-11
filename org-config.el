@@ -40,6 +40,10 @@
   ;; inside math too -- visible while editing a fragment that
   ;; `latex-to-svg-for-org-mode' has un-previewed.
   (org-pretty-entities nil)
+  ;; Read `a_b' and `a^b' as sub/superscripts only when braced (`a_{b}'), so
+  ;; names like `file_name' stay literal: in the buffer and in every export.
+  (org-use-sub-superscripts '{})
+  (org-export-with-sub-superscripts '{})
   ;; C-a/C-e stop at the end of the heading text (before tags) on the first
   ;; press, at the true line bounds on the second.
   (org-special-ctrl-a/e t)
