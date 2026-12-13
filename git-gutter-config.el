@@ -33,7 +33,9 @@
          ("C-c v n" . git-gutter:next-hunk)
          ("C-c v p" . git-gutter:previous-hunk)
          ("C-c v s" . git-gutter:stage-hunk)
-         ("C-c v K" . git-gutter:revert-hunk)) ; kill the hunk
+         ("C-c v K" . git-gutter:revert-hunk) ; kill the hunk
+         ("C-c v SPC" . git-gutter:mark-hunk) ; select the hunk as the region
+         ("C-c v g" . git-gutter)) ; update the signs now
   ;; `:bind' implies `:defer t', which would delay `global-git-gutter-mode'
   ;; until the first `C-c v ...' call.  Force eager load so the gutter shows
   ;; up immediately in all buffers.
