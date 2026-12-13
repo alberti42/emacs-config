@@ -25,9 +25,11 @@
   ;; git-gutter does not define `git-gutter-mode-map' (its `define-minor-mode'
   ;; form has no :keymap argument), so we bind globally.  The commands are
   ;; well-namespaced and no-op when there are no hunks.
-  :bind (("C-c v p" . git-gutter:popup-hunk)
+  :bind (("C-c v P" . git-gutter:popup-hunk)
+         ("C-c v i" . git-gutter:popup-hunk-inline-at-point)
+         ("C-c v a" . git-gutter-hunk-appear-mode)
          ("C-c v n" . git-gutter:next-hunk)
-         ("C-c v N" . git-gutter:previous-hunk)
+         ("C-c v p" . git-gutter:previous-hunk)
          ("C-c v s" . git-gutter:stage-hunk)
          ("C-c v r" . git-gutter:revert-hunk))
   ;; `:bind' implies `:defer t', which would delay `global-git-gutter-mode'
@@ -37,6 +39,9 @@
   :config
   ;; Live-ish updates (idle timer).
   (setq git-gutter:update-interval 0.25)
+
+  ;; `C-c v a' (`git-gutter-hunk-appear-mode') shows the hunk at point at once.
+  (setq git-gutter:hunk-appear-delay 0)
 
   ;; One glyph, colored by face.  Appearance is handled by theme-harmonize.
   (setq git-gutter:modified-sign "▐")
@@ -58,14 +63,13 @@
   
   (global-git-gutter-mode 1)
 
-  ;; Show the hunk popup in a right-side window that persists across
-  ;; `git-gutter:next-hunk' / `git-gutter:previous-hunk' calls (which
-  ;; auto-refresh the popup buffer when it is alive).
+  ;; Show the hunk popup in a window below the source window, as `C-x 2'
+  ;; would split it.  While the window is shown, the popup buffer shows the
+  ;; hunk at point; a second `C-c v P' reuses the window.
   (add-to-list 'display-buffer-alist
                '("\\*git-gutter:diff\\*"
-                 (display-buffer-in-side-window)
-                 (side . right)
-                 (window-width . 0.4)))
+                 (display-buffer-reuse-window display-buffer-below-selected)
+                 (window-height . 0.3)))
 
   ;; Keep gutter in sync after Magit refreshes.
   (with-eval-after-load 'magit
