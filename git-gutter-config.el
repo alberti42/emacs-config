@@ -26,14 +26,14 @@
   ;; form has no :keymap argument), so we bind globally.  The commands are
   ;; well-namespaced and no-op when there are no hunks.
   :bind (("C-c v P" . git-gutter:popup-hunk)
-         ("C-c v i" . git-gutter:popup-hunk-inline-at-point)
-         ("C-c v a" . git-gutter-hunk-appear-mode)
+         ("C-c v r" . git-gutter:reveal-hunk) ; manually reveal a hunk
+         ("C-c v R" . git-gutter-reveal-mode) ; toggle automatic reveal mode
          ("C-c v i" . git-gutter:pin-hunk)
          ("C-c v I" . git-gutter:unpin-hunk)
          ("C-c v n" . git-gutter:next-hunk)
          ("C-c v p" . git-gutter:previous-hunk)
          ("C-c v s" . git-gutter:stage-hunk)
-         ("C-c v r" . git-gutter:revert-hunk))
+         ("C-c v K" . git-gutter:revert-hunk)) ; kill the hunk
   ;; `:bind' implies `:defer t', which would delay `global-git-gutter-mode'
   ;; until the first `C-c v ...' call.  Force eager load so the gutter shows
   ;; up immediately in all buffers.
@@ -42,8 +42,8 @@
   ;; Live-ish updates (idle timer).
   (setq git-gutter:update-interval 0.25)
 
-  ;; `C-c v a' (`git-gutter-hunk-appear-mode') shows the hunk at point at once.
-  (setq git-gutter:hunk-appear-delay 0)
+  ;; `C-c v a' (`git-gutter-reveal-mode') shows the hunk at point at once.
+  (setq git-gutter:reveal-delay 0)
 
   ;; One glyph, colored by face.  Appearance is handled by theme-harmonize.
   (setq git-gutter:modified-sign "▐")
