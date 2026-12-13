@@ -35,10 +35,11 @@ External packages: none — all built on built-in Emacs functionality.
 
 ## Window dividers (GUI)
 
-`window-divider-mode 1` with `bottom-only` placement and
-`bottom-width 2`. Treemacs and the right-side vertical border are drawn
-by Emacs's built-in window-divider machinery; this module adds a matching
-2px bar between the mode-line and minibuffer.
+`window-divider-mode 1` with dividers on the right and at the bottom
+(`window-divider-default-places t`), `right-width 6` and `bottom-width 2`.
+The right divider is the vertical border between side-by-side windows;
+it is 6px wide because the mouse drags it only from on top of it. The
+bottom divider is a 2px bar between the mode-line and minibuffer.
 
 ## Display-table glyphs
 

@@ -28,11 +28,12 @@
 (setq use-file-dialog nil)
 
 ;; Window dividers (GUI)
-;; The vertical divider between two windows is drawn by Emacs's
-;; window-divider-mode (right side).  Enable bottom-only dividers to get a
-;; matching 2px bar between the mode-line and the minibuffer.
+;; window-divider-mode draws the vertical divider between two side-by-side
+;; windows and a 2px bar between the mode-line and the minibuffer.  The
+;; vertical divider is 6px wide because the mouse drags it only from on top
+;; of it.
 (setq window-divider-default-places t)
-(setq window-divider-default-right-width 2)
+(setq window-divider-default-right-width 6)
 (setq window-divider-default-bottom-width 2)
 (window-divider-mode 1)
 
