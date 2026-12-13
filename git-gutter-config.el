@@ -28,6 +28,8 @@
   :bind (("C-c v P" . git-gutter:popup-hunk)
          ("C-c v i" . git-gutter:popup-hunk-inline-at-point)
          ("C-c v a" . git-gutter-hunk-appear-mode)
+         ("C-c v i" . git-gutter:pin-hunk)
+         ("C-c v I" . git-gutter:unpin-hunk)
          ("C-c v n" . git-gutter:next-hunk)
          ("C-c v p" . git-gutter:previous-hunk)
          ("C-c v s" . git-gutter:stage-hunk)
