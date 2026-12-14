@@ -42,7 +42,8 @@
   ;; — only when a relevant mode is first enabled.
   (lsp-ltex-plus-enable-for-modes
    ;; :exclude '(org-mode)
-   :extend-to '((agent-shell-viewport-edit-mode "markdown" nil)))
+   :extend-to '((agent-shell-mode "markdown" nil)
+                (agent-shell-viewport-edit-mode "markdown" nil)))
 
   :config
   ;; Use credentials from the environment if they are not already set.
