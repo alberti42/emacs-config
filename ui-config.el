@@ -28,13 +28,12 @@
 (setq use-file-dialog nil)
 
 ;; Window dividers (GUI)
-;; window-divider-mode draws the vertical divider between two side-by-side
-;; windows and a 2px bar between the mode-line and the minibuffer.  The
-;; vertical divider is 6px wide because the mouse drags it only from on top
-;; of it.
+;; window-divider-mode draws a divider to the right of each window and one
+;; below each mode-line.  Both are 6px wide because the mouse drags a
+;; divider only from on top of it.
 (setq window-divider-default-places t)
 (setq window-divider-default-right-width 6)
-(setq window-divider-default-bottom-width 2)
+(setq window-divider-default-bottom-width 6)
 (window-divider-mode 1)
 
 ;; Truncation and continuation glyphs.

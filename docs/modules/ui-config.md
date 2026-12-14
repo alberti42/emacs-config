@@ -36,10 +36,11 @@ External packages: none — all built on built-in Emacs functionality.
 ## Window dividers (GUI)
 
 `window-divider-mode 1` with dividers on the right and at the bottom
-(`window-divider-default-places t`), `right-width 6` and `bottom-width 2`.
+(`window-divider-default-places t`), `right-width 6` and `bottom-width 6`.
 The right divider is the vertical border between side-by-side windows;
-it is 6px wide because the mouse drags it only from on top of it. The
-bottom divider is a 2px bar between the mode-line and minibuffer.
+the bottom divider is the bar below each mode-line, between stacked
+windows and above the minibuffer. Both are 6px wide because the mouse
+drags a divider only from on top of it.
 
 ## Display-table glyphs
 
