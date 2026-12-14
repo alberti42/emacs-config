@@ -315,7 +315,7 @@ monitor."
 (use-package which-key
   :straight nil  ; use built-in which-key (Emacs 30+), don't fetch via straight
   :config
-  (setq which-key-idle-delay 1.0)
+  (setq which-key-idle-delay 0.5)
   (setq which-key-separator " → ")
   ;; which-key sizes its side window in whole lines, and the 6px bottom
   ;; window divider is taken out of that height: a one-line popup lost
