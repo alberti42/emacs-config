@@ -317,6 +317,17 @@ monitor."
   :config
   (setq which-key-idle-delay 1.0)
   (setq which-key-separator " → ")
+  ;; which-key sizes its side window in whole lines, and the 6px bottom
+  ;; window divider is taken out of that height: a one-line popup lost
+  ;; part of its line.  Fit the window again pixelwise, which makes it as
+  ;; tall as its text plus the divider.
+  (defun emacs-config-which-key-fit-pixelwise (&rest _)
+    "Fit the which-key side window to its buffer, pixelwise."
+    (when-let* ((window (get-buffer-window which-key--buffer)))
+      (let ((window-resize-pixelwise t))
+        (fit-window-to-buffer window nil 1))))
+  (advice-add 'which-key--show-buffer-side-window
+              :after #'emacs-config-which-key-fit-pixelwise)
   (which-key-mode 1))
 
 ;; vundo: visual undo tree, navigate undo history as a tree diagram.
