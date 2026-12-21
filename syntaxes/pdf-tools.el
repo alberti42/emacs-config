@@ -11,6 +11,7 @@
   ;; minor mode is what marks it, and its hook runs after theirs.
   (dolist (hook '(pdf-view-mode-hook
                   pdf-annot-edit-contents-minor-mode-hook
+                  pdf-annot-preview-buffer-mode-hook
                   pdf-annot-list-mode-hook
                   pdf-outline-buffer-mode-hook
                   pdf-occur-buffer-mode-hook
