@@ -43,6 +43,7 @@
   ;; exist.
   (setq pdf-info-epdfinfo-program
         (emacs-config-cache-file "pdf-tools/epdfinfo"))
+  (setq pdf-annot-preview-delay 0.5)
   (make-directory (file-name-directory pdf-info-epdfinfo-program) t)
   ;; `pdf-loader-install' is autoloaded: it runs at startup, before pdf-tools
   ;; is loaded, and puts entries in `auto-mode-alist' and `magic-mode-alist'
