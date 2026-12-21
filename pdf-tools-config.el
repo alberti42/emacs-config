@@ -43,7 +43,7 @@
   ;; exist.
   (setq pdf-info-epdfinfo-program
         (emacs-config-cache-file "pdf-tools/epdfinfo"))
-  (setq pdf-annot-preview-delay 0.5)
+  (setq pdf-annot-preview-delay 0.0)
   (make-directory (file-name-directory pdf-info-epdfinfo-program) t)
   ;; `pdf-loader-install' is autoloaded: it runs at startup, before pdf-tools
   ;; is loaded, and puts entries in `auto-mode-alist' and `magic-mode-alist'
@@ -65,6 +65,7 @@
 ;; New text annotations are yellow instead of the default red.  Only the
 ;; `text' entry changes; the other annotation types keep their defaults.
 (with-eval-after-load 'pdf-annot
+  (pdf-annot-preview-mode 1)
   (setf (alist-get 'color
                    (alist-get 'text pdf-annot-default-annotation-properties))
         "#ffff00"))
