@@ -18,6 +18,13 @@
                   pdf-metadata-buffer-mode-hook))
     (add-hook hook (lambda ()
                      (display-line-numbers-mode -1))))
+  (add-hook 'pdf-annot-preview-buffer-mode-hook
+            (lambda ()
+              ;; Disable soft-wrap-mode
+              (when (fboundp 'soft-wrap-mode)
+                (soft-wrap-mode -1))
+              (setq left-margin-width 0
+                    right-margin-width 0)))
   ;; Disable `git-gutter-mode', which `global-git-gutter-mode' turns on
   ;; in every buffer visiting a file.  Calling it from the major-mode
   ;; hook marks it as set explicitly, so the global mode leaves it off.
