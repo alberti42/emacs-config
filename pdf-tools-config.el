@@ -9,7 +9,7 @@
 ;; Lisp files expect, `pdf-tools-install' offers to download the program
 ;; of the fork's release or to build it.
 ;;
-;; On the fork's `merged' branch `pdf-view-mode' scrolls continuously
+;; On the fork's `master' branch `pdf-view-mode' scrolls continuously
 ;; across pages; `M-x pdf-view-single-page-mode' shows one page at a time
 ;; instead.  `pdf-view-roll-minor-mode' is obsolete there and only warns.
 ;;
@@ -20,11 +20,11 @@
 ;;; Code:
 
 (use-package pdf-tools
-  ;; Pinned to the fork.  `merged' carries the fixes sent upstream as pull
+  ;; Pinned to the fork.  `master' carries the fixes sent upstream as pull
   ;; requests, rendering without waiting for the server, continuous
   ;; scrolling as the default and `pdf-view-single-page-mode'.  straight
   ;; builds whatever branch the `:local-repo' checkout is on, not
-  ;; `:branch', so that checkout must stay on `merged'.
+  ;; `:branch', so that checkout must stay on `master'.
   ;; `:files' mirrors the MELPA recipe -- without it the `build/' tree that
   ;; `pdf-tools-install' compiles `epdfinfo' from, when it builds rather
   ;; than downloads, is missing.
@@ -32,7 +32,7 @@
              :type git
              :host github
              :repo "alberti42/pdf-tools"
-             :branch "merged"
+             :branch "master"
              :local-repo "~/Programming/Others/pdf-tools"
              :files (:defaults "README" ("build" "Makefile") ("build" "server")))
   :init
