@@ -842,6 +842,11 @@ monitor."
  'avy-config
  "Could not load avy-config.el; label-based jumping is disabled.")
 
+;; Highlight colors for hi-lock (M-s h .)
+(emacs-config-load-module
+ 'hi-lock-config
+ "Could not load hi-lock-config.el; hi-lock uses its default faces.")
+
 ;; Scrolling
 (emacs-config-load-module
  'scroll-config
