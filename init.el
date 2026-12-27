@@ -810,6 +810,11 @@ monitor."
  "Could not load themes-config.el; theme and appearance settings are disabled.")
 
 ;; Terminal UX
+;; Terminal frames: feature queries sent to the terminal
+(emacs-config-load-module
+ 'tty-config
+ "Could not load tty-config.el; terminal frame settings are disabled.")
+
 ;; Mouse support in terminal Emacs.
 ;; `xterm-mouse-mode` enables mouse events in terminal emulators that support it.
 (use-package mouse
