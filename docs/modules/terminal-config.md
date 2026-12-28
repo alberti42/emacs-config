@@ -79,32 +79,32 @@ until you finish — exactly the `$EDITOR` contract. It is **single-purpose and
 always blocking**; for a non-blocking "just open it" use ghostel's own
 `ghostel_cmd find-file FILE`. Flow:
 
-1. The `eb` script (`etc/goodies/eb`, symlinked into `~/.local/bin`) emits
-   ghostel's `OSC 52;e` escape to dispatch `eb-open-file FILE SEMAPHORE`,
-   then polls until `SEMAPHORE` exists. The escape is inlined (not via the
-   `ghostel_cmd` shell helper) so `eb` works as `$EDITOR` regardless of how
-   the launching program spawns it.
-2. `eb-open-file` opens `FILE`, binds `C-c C-q` to `eb-done`, and adds a
+1. The `eb` script (`etc/bin/eb`, on `PATH` only in ghostel shells) asks Emacs,
+   through `emacsclient`, to open `FILE`, then waits until the file `SEMAPHORE`
+   exists. Emacs opens `FILE` in the window of the ghostel buffer that started
+   the edit, and returns to that buffer at the end. To find that buffer, the
+   script sends the ids of its parent processes, and `eb-open-file` picks the
+   ghostel buffer that started one of them. If there is none (tmux, ssh), or no
+   Emacs server answers, the script exits with an error.
+2. `eb--edit` opens `FILE`, binds `C-c C-q` to `eb-done`, and adds a
    buffer-local `kill-buffer-hook`.
 3. `eb-done` saves the buffer then kills it. The shell is released by
    `eb--release` (writes the semaphore file), which runs from **both**
    `eb-done` and the `kill-buffer-hook` — so killing the buffer (`C-x k`)
    instead of `C-c C-q` still unblocks the caller rather than hanging it
-   forever. All **without involving the Emacs server** (no `emacsclient`, no
-   daemon required).
+   forever.
 
-`eb-open-file` is registered in `ghostel-eval-cmds`. `eb--release` is
+`eb--release` is
 idempotent, so the two release paths never double-fire.
 
 The semaphore is **not** legacy cruft: ghostel ships no blocking-editor helper
-(`ghostel_cmd` is fire-and-forget), and the design deliberately avoids a
-daemon, so a polled semaphore is the minimal way to make a foreign process
+(`ghostel_cmd` is fire-and-forget), so a polled semaphore is the minimal way to make a foreign process
 block on an in-session edit.
 
 ### Wiring it up as `$EDITOR`
 
-- `zsh/.zshrc` sets `EDITOR="$DOTFILES_DIR/.config/emacs/etc/bin/eb"` whenever
-  `$INSIDE_EMACS` is set, so git commits and other `$EDITOR`-spawning CLIs open
+- `zsh/.zshrc` sets `EDITOR` and `VISUAL` to `eb` when `$INSIDE_EMACS` is
+  `ghostel` and `$EMACS_GHOSTEL_BIN` is not empty, so git commits and other `$EDITOR`-spawning CLIs open
   in the running session.
 - The `claude` launcher (`.local/bin/claude`) does the same guard, because it
   runs with `zsh -fd` (no rc files) and so does not inherit the `.zshrc`

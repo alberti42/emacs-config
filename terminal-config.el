@@ -19,35 +19,12 @@
 
 ;; eb ("emacs blocking"): blocking "open in Emacs" for use as $EDITOR from ghostel.
 ;;
-;; The `eb` script lives in etc/bin, a directory that is on PATH *only* inside a
-;; ghostel shell: `ghostel-environment' below exports EMACS_GHOSTEL_BIN, and
-;; .zshrc prepends it when INSIDE_EMACS=ghostel.  Since eb works nowhere else,
-;; nothing else can reach it — the earlier ~/.local/bin symlink put it on every
-;; shell's PATH, where every invocation was a hang waiting to happen.
+;; The script etc/bin/eb calls `eb-open-file' through emacsclient, and exits when
+;; `eb--release' creates its semaphore file.  How it works: see "eb editor
+;; integration" in docs/modules/terminal-config.md.
 ;;
-;; It emits ghostel's OSC 52;e escape to dispatch
-;; `eb-open-file FILE SEMAPHORE ACK`, waits for ACK to confirm a ghostel handler
-;; actually received it, then polls until SEMAPHORE exists.  The escape is
-;; written blind to /dev/tty, so without ACK a tty with no ghostel on the other
-;; end (backgrounded session, tmux, ssh) blocks forever.
-;;
-;; `eb-open-file` opens the file and binds C-c C-q to
-;; `eb-done`, which saves and closes the buffer.  The shell is released by
-;; `eb--release` (writes SEMAPHORE) — run from BOTH `eb-done` and a buffer-local
-;; `kill-buffer-hook`, so killing the buffer (C-x k) instead of C-c C-q still
-;; unblocks the caller rather than hanging it forever.  No Emacs server is
-;; involved.  `eb-open-file` is whitelisted in `ghostel-eval-cmds` in the :config
-;; of `use-package ghostel' below.  For a non-blocking "just open it", use
-;; `ghostel_cmd find-file'.
-;;
-;; `eb-open-file` also records the buffer that triggered the edit (the terminal
-;; the $EDITOR call came from, current when the OSC handler runs), and on release
-;; re-points the windows showing the editing buffer back to it — so finishing
-;; returns you to the triggering terminal instead of whatever `kill-buffer' would
-;; otherwise surface via its default previous-buffer pick.  While the edit is in
-;; flight the triggering buffer is a blocked, near-empty terminal, so it also
-;; carries a display-only overlay banner (never touching the process buffer's
-;; text) with a button back to the editing buffer; `eb--release' removes it.
+;; etc/bin is on PATH *only* inside a ghostel shell: `ghostel-environment' below
+;; exports EMACS_GHOSTEL_BIN, and .zshrc prepends it when INSIDE_EMACS=ghostel.
 (defvar-local eb--semaphore nil
   "Semaphore path used by `eb--release' to signal editing is complete.")
 
@@ -100,26 +77,35 @@ live terminal buffer; `eb--release' deletes it when editing finishes."
         (overlay-put ov 'after-string (eb--waiting-banner composer))
         (setq eb--banner-overlay ov)))))
 
-(defun eb-open-file (file semaphore &optional ack)
-  "Open FILE as a blocking $EDITOR buffer; SEMAPHORE unblocks the waiting shell.
-C-c C-q saves and finishes; killing the buffer also unblocks the shell.
+(defun eb-open-file (file semaphore pids)
+  "Open FILE for the ghostel buffer that started one of the processes PIDS.
+PIDS are the ids of the `eb' process and all its parents.  Return t if there is
+such a buffer, nil otherwise.  SEMAPHORE is the file that `eb' waits for.
 
-ACK, when given, is written immediately: it is the caller's proof that a ghostel
-OSC handler is listening on its tty, so that `eb' can fail fast instead of
-polling forever when the escape reaches a PTY nobody is reading (a backgrounded
-session, tmux, ssh).  It answers \"was I heard?\", never \"is the buffer ready?\",
-hence it is written before anything that can fail or prompt."
-  (when ack
-    (write-region "" nil ack nil 'no-message))
-  ;; With the ack written the caller is committed to waiting for SEMAPHORE, so a
-  ;; failure anywhere below must release it or the shell hangs forever.
+FILE is opened from a timer, so that a prompt or an error does not hold up the
+emacsclient that calls this function."
+  (when-let* ((origin (seq-find
+                       (lambda (buf)
+                         (and (local-variable-p 'ghostel--pid buf)
+                              (memq (buffer-local-value 'ghostel--pid buf)
+                                    pids)))
+                       (buffer-list))))
+    (run-at-time 0 nil #'eb--edit origin file semaphore)
+    t))
+
+(defun eb--edit (origin file semaphore)
+  "Open FILE in the window of the ghostel buffer ORIGIN.
+C-c C-q saves and finishes; killing the buffer also creates SEMAPHORE."
+  ;; `eb' waits for SEMAPHORE, so a failure anywhere below must create it or the
+  ;; shell hangs forever.
   (condition-case err
       (progn
-        (let ((origin (current-buffer)))
-          (find-file file)
-          (setq eb--semaphore semaphore)
-          (setq eb--origin-buffer origin)
-          (eb--add-banner origin (current-buffer)))
+        (when-let* ((win (get-buffer-window origin t)))
+          (select-window win))
+        (find-file file)
+        (setq eb--semaphore semaphore)
+        (setq eb--origin-buffer origin)
+        (eb--add-banner origin (current-buffer))
         ;; A private, buffer-local keymap inheriting the major mode's map.  NOT
         ;; `local-set-key', which mutates the *shared* major-mode keymap (e.g.
         ;; `markdown-ts-mode-map') and would leak C-c C-q into every buffer of
@@ -257,7 +243,6 @@ in the next keymap as if this binding did not exist."
   ;; chords is nothing.
   (define-key ghostel-char-mode-map [t]
               '(menu-item "" nil :filter my/ghostel-char-mode-catch-all))
-  (add-to-list 'ghostel-eval-cmds '("eb-open-file" eb-open-file))
   (add-hook 'ghostel-foreground-change-functions
             #'my/ghostel-rename-on-foreground-change))
 
