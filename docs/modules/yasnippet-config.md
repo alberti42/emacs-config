@@ -59,6 +59,15 @@ Default yasnippet keymap (`yas-minor-mode-map`) bindings —
 `yas-expand` on TAB, `yas-prev/next-field`, etc. — remain
 untouched.
 
+## Snippets in the isearch minibuffer
+
+`yas-global-mode` leaves yasnippet off in every minibuffer
+(`yas-dont-activate-functions`). `yasnippet-config--isearch-edit-setup`, on
+`minibuffer-setup-hook`, turns it on in the minibuffer of
+`isearch-edit-string` (`C-s M-e`) only, where `TAB` expands a snippet key. The
+snippets are those of the buffer being searched: its major mode and its extra
+modes, such as `latex-mode` in AUCTeX buffers.
+
 ## Invariants — do not change without reading
 
 ### `yas-alias-to-yas/prefix-p` must be set in `:init`, not `:config`

@@ -56,6 +56,20 @@
     (add-hook 'LaTeX-mode-hook
               (lambda () (yas-activate-extra-mode 'latex-mode)))))
 
+;; `yas-global-mode' leaves yasnippet off in every minibuffer
+;; (`yas-dont-activate-functions').
+(defun yasnippet-config--isearch-edit-setup ()
+  "Turn on yasnippet in the minibuffer of `isearch-edit-string'.
+The snippets are those of the buffer being searched: its major mode and
+its extra modes, such as `latex-mode' in AUCTeX buffers."
+  (when (eq this-command 'isearch-edit-string)
+    (let ((modes (with-minibuffer-selected-window
+                   (cons major-mode yas--extra-modes))))
+      (yas-minor-mode 1)
+      (mapc #'yas-activate-extra-mode modes))))
+
+(add-hook 'minibuffer-setup-hook #'yasnippet-config--isearch-edit-setup)
+
 (provide 'yasnippet-config)
 
 ;;; yasnippet-config.el ends here
