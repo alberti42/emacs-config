@@ -179,7 +179,7 @@ visits each of those files to read its headings."
 
 (emacs-config-load-module
  "vulpea-vault/zotero"
- "Could not load vulpea-vault/zotero.el; zotero: links will not open.")
+ "Could not load vulpea-vault/zotero.el; zotero: and zinc: links will not open.")
 
 (emacs-config-load-module
  "vulpea-vault/pdffile"

@@ -799,8 +799,8 @@ One concern per file, loaded from `vulpea-config.el` the way
 | `create.el`           | where a new note lands and what it starts as                    |
 | `attachments.el`      | the ID-keyed store: `org-attach-preferred-new-method` / `-use-inheritance`, and the cross-note `attachment:<uuid>/file` syntax |
 | `orphans.el`          | `M-x vulpea-vault-orphans` — dangling links, unreferenced attachments, tangled files that differ from their note, undeclared tags |
-| `bibdesk.el`          | the `x-bdsk:` link type                                         |
-| `zotero.el`           | the `zotero:` link type                                         |
+| `bibdesk.el`          | the `x-bdsk:` link type, opened in Zinc as `zinc://select/items/@<CITEKEY>`, or `zinc://open-file/items/@<CITEKEY>?page=<N>` for a link with `page=N` |
+| `zotero.el`           | the `zotero:` and `zinc:` link types, both opened in Zinc       |
 | `pdffile.el`          | the `pdffile:` link type                                        |
 | `message.el`          | the `message:` link type                                        |
 | `switch.el`           | live vault switching, the history, the wrong-vault guard        |
